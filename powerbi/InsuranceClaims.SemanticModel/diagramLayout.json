@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 629.6065227497819,
+            "y": 384.73478322517087
+          },
+          "nodeIndex": "Claim costs",
+          "nodeLineageTag": "a1216ff8-4929-5a5d-8f5e-e8c019e5fa34",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.343933873732567,
+            "y": 542.75949226459932
+          },
+          "nodeIndex": "Claims",
+          "nodeLineageTag": "5f9d046b-fcc5-55e4-96cb-bb3688ff46c5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 338.72846549943915,
+            "y": -50
+          },
+          "nodeIndex": "Forecast test",
+          "nodeLineageTag": "1ffcdede-b2c8-54e8-8cb6-9c2bea28cf78",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 156.40546851934334
+          },
+          "nodeIndex": "Policies",
+          "nodeLineageTag": "535118d4-a978-597f-b114-ed2ddcb41275",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 342.62041506327927,
+            "y": 737.61370244235331
+          },
+          "nodeIndex": "Products",
+          "nodeLineageTag": "25233fa6-b10c-56ad-a1f0-1f471678a193",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.59628986773174,
+            "y": 463.39379587311021
+          },
+          "nodeIndex": "Warnings",
+          "nodeLineageTag": "39c6d412-a9ac-52d4-9e9c-2ef96df7b047",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

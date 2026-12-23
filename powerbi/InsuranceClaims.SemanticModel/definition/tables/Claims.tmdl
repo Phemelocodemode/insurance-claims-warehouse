@@ -1,0 +1,121 @@
+table Claims
+	lineageTag: 5f9d046b-fcc5-55e4-96cb-bb3688ff46c5
+
+	measure 'Claims checked' = CALCULATE(COUNTROWS(Claims), Claims[Investigated] = 1)
+		formatString: #,0
+		lineageTag: d1f97f40-d285-52d0-b3ee-a0e26f317da1
+
+	/// Third claim in 12 months is not counted as a flag: it did not work
+	measure 'Flagged %' = DIVIDE(CALCULATE(COUNTROWS(Claims), Claims[Investigated] = 1, Claims[Flagged] = 1), [Claims checked])
+		formatString: 0%
+		lineageTag: ebf86103-e501-5800-a318-94155551fdb8
+
+	measure 'Dishonest caught %' = DIVIDE(CALCULATE(COUNTROWS(Claims), Claims[Flagged] = 1, Claims[Dishonest] = 1), CALCULATE(COUNTROWS(Claims), Claims[Dishonest] = 1))
+		formatString: 0%
+		lineageTag: 3f036454-e0d4-55ca-8860-b52501393b51
+
+	measure 'Flags that were right %' = DIVIDE(CALCULATE(COUNTROWS(Claims), Claims[Flagged] = 1, Claims[Dishonest] = 1), CALCULATE(COUNTROWS(Claims), Claims[Investigated] = 1, Claims[Flagged] = 1))
+		formatString: 0%
+		lineageTag: 2546ee4a-7e28-5440-aabc-d6f7e933f23d
+
+	measure 'Claims flagged' = CALCULATE(COUNTROWS(Claims), Claims[Flagged] = 1)
+		formatString: #,0
+		lineageTag: 6e08469c-79c7-5ed1-9aff-49aedef3b48d
+
+	/// Rand value of flagged claims nobody has looked at yet
+	measure 'Waiting for a check' = CALCULATE(SUM(Claims[Cost]), Claims[Flagged] = 1, Claims[Investigated] = 0)
+		formatString: "R"#,0
+		lineageTag: 961464f9-fa38-5450-98e6-c18c4de32be3
+
+	measure 'Graphic: poster check' =
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='720' viewBox='0 0 420 720'>" & "<rect width='420' height='720' fill='#86E3BE'/>" & "<g transform='translate(50,60)'><path d='M0,-17.1 C4.5,-9 9,-3.6 9,0.9 A9,9 0 1 1 -9,0.9 C-9,-3.6 -4.5,-9 0,-17.1Z' fill='#1E6BFF'/></g><g transform='translate(120,110)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'/></g><g transform='translate(330,60)'><path d='M0,-17.1 C4.5,-9 9,-3.6 9,0.9 A9,9 0 1 1 -9,0.9 C-9,-3.6 -4.5,-9 0,-17.1Z' fill='#1E6BFF'/></g><g transform='translate(382,130)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'/></g><g transform='translate(40,190)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'/></g><g transform='translate(370,230)'><path d='M0,-17.1 C4.5,-9 9,-3.6 9,0.9 A9,9 0 1 1 -9,0.9 C-9,-3.6 -4.5,-9 0,-17.1Z' fill='#1E6BFF'/></g><g transform='translate(60,320)'><path d='M0,-17.1 C4.5,-9 9,-3.6 9,0.9 A9,9 0 1 1 -9,0.9 C-9,-3.6 -4.5,-9 0,-17.1Z' fill='#1E6BFF'/></g><g transform='translate(150,370)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'/></g><path d='M262,262 L342,352' stroke='#1A1D3A' stroke-width='30' stroke-linecap='round'/><circle cx='196' cy='192' r='104' fill='#FFFFFF' stroke='#1A1D3A' stroke-width='16'/><g transform='translate(196,212)'><path d='M0,-79.8 C21.0,-42 42,-16.8 42,4.2 A42,42 0 1 1 -42,4.2 C-42,-16.8 -21.0,-42 0,-79.8Z' fill='#EF4136'><animateTransform attributeName='transform' type='scale' values='.5;1.12;1' dur='0.8s'/></path></g><g transform='translate(136,236)'><path d='M0,-20.9 C5.5,-11 11,-4.4 11,1.1 A11,11 0 1 1 -11,1.1 C-11,-4.4 -5.5,-11 0,-20.9Z' fill='#1E6BFF'/></g><g transform='translate(254,182)'><path d='M0,-20.9 C5.5,-11 11,-4.4 11,1.1 A11,11 0 1 1 -11,1.1 C-11,-4.4 -5.5,-11 0,-20.9Z' fill='#1E6BFF'/></g>" & "<text x='36' y='432' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='600' fill='#1A1D3A' text-anchor='start'>Three warning signs are enough.</text>" & "<text x='36' y='512' font-family='Segoe UI,Arial,sans-serif' font-size='60' font-weight='700' fill='#1A1D3A' text-anchor='start'>" & FORMAT([Flagged %] * 100, "0", "en-US") & "%" & "</text>" & "<text x='222' y='512' font-family='Segoe UI,Arial,sans-serif' font-size='60' font-weight='700' fill='#C4261D' text-anchor='start'>" & FORMAT([Dishonest caught %] * 100, "0", "en-US") & "%" & "</text>" & "<text x='36' y='540' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='400' fill='#1A1D3A' text-anchor='start'>of claims to check</text>" & "<text x='222' y='540' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='400' fill='#1A1D3A' text-anchor='start'>of dishonest ones caught</text>" & "<text x='36' y='588' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>A flag means look again. It is not proof:</text>" & "<text x='36' y='609' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>" & FORMAT(100 - [Flags that were right %] * 100, "0", "en-US") & " in 100 flagged claims were honest." & "</text>" & "<text x='36' y='630' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>So a person decides, never the rule.</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 2d1d79fb-852f-57cb-bfef-22724b14e127
+		dataCategory: ImageUrl
+
+	measure 'Graphic: waiting title' =
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='560' height='60' viewBox='0 0 560 60'>" & "<text x='40' y='34' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='#FFFFFF' text-anchor='start'>" & FORMAT(CALCULATE(COUNTROWS(Claims), Claims[Flagged] = 1, Claims[Investigated] = 0) + 0, "0", "en-US") & " flagged claims are waiting for a check" & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 95480a9b-db5f-549d-a2e7-697015a40d69
+		dataCategory: ImageUrl
+
+	column Claim
+		dataType: string
+		isKey
+		lineageTag: 34bafebc-ce55-50a3-b3ab-e6ab54e35b7d
+		summarizeBy: none
+		sourceColumn: claim_no
+
+	column Product
+		dataType: string
+		isHidden
+		lineageTag: 5acd66ca-2457-53c3-a692-8cbddd8657bc
+		summarizeBy: none
+		sourceColumn: product
+
+	column Province
+		dataType: string
+		lineageTag: 91087153-a5d1-598a-a43c-72ec0edbfa1e
+		summarizeBy: none
+		sourceColumn: province
+
+	column 'Loss date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e750b764-f637-5e16-b920-99a66cd1ef14
+		summarizeBy: none
+		sourceColumn: loss_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Reported
+		dataType: dateTime
+		formatString: d mmm
+		lineageTag: 05c3a278-3cd0-558b-987d-0d4b67e685a0
+		summarizeBy: none
+		sourceColumn: reported_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Cost
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 7e5ffae0-eb29-582d-b82f-63761a408307
+		summarizeBy: none
+		sourceColumn: cost
+
+	column 'Warning signs'
+		dataType: string
+		lineageTag: 6e610444-8665-522b-8593-ea615730dd7b
+		summarizeBy: none
+		sourceColumn: warning_signs
+
+	column Flagged
+		dataType: int64
+		lineageTag: e84af883-c2bf-57fd-88d1-322cd7c63e47
+		summarizeBy: none
+		sourceColumn: is_flagged
+
+	column Investigated
+		dataType: int64
+		lineageTag: 3a7dd776-26e0-5853-8cc2-67a1f26e6601
+		summarizeBy: none
+		sourceColumn: is_investigated
+
+	column Dishonest
+		dataType: int64
+		lineageTag: 8a0db87d-1ce7-5c74-b3ba-e2b888ef07a4
+		summarizeBy: none
+		sourceColumn: is_dishonest
+
+	partition Claims = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="claims"]}[Data]
+				in
+				    View
+

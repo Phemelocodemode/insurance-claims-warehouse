@@ -1,0 +1,19 @@
+table Products
+	lineageTag: 25233fa6-b10c-56ad-a1f0-1f471678a193
+
+	column Product
+		dataType: string
+		isKey
+		lineageTag: 21deddba-dacf-55eb-86d6-a20bd8a2a8d8
+		summarizeBy: none
+		sourceColumn: product
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="products"]}[Data]
+				in
+				    View
+

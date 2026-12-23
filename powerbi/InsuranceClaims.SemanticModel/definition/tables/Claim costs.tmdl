@@ -1,0 +1,107 @@
+table 'Claim costs'
+	lineageTag: a1216ff8-4929-5a5d-8f5e-e8c019e5fa34
+
+	measure Premium = SUM('Claim costs'[Premium paid])
+		formatString: "R"#,0
+		lineageTag: fd6b83fb-d11c-5760-9eac-077dc8c731b3
+
+	/// Claims reported so far, for every R100 customers paid
+	measure 'Reported per R100' = 100 * DIVIDE(SUM('Claim costs'[Cost so far]), [Premium])
+		formatString: "R"0
+		lineageTag: acbe928d-1cb1-5c62-8b8a-8b0492174bd4
+
+	/// Where that will end up once late claims and bigger bills are in
+	measure 'Expected per R100' = 100 * DIVIDE(SUM('Claim costs'[Expected cost]), [Premium])
+		formatString: "R"0
+		lineageTag: a12662e3-0375-58c6-9567-7021e84f609c
+
+	measure 'Graphic: poster rain' =
+			VAR _p = SELECTEDVALUE(Products[Product])
+			VAR _last = CALCULATE(MAX('Claim costs'[Loss month]), ALL('Claim costs'))
+			VAR _s = CALCULATE([Reported per R100], 'Claim costs'[Months old] <= 1)
+			VAR _e = CALCULATE([Expected per R100], 'Claim costs'[Months old] <= 1)
+			VAR _way = CALCULATE(SUM('Claim costs'[Expected cost]) - SUM('Claim costs'[Cost so far]), 'Claim costs'[Months old] <= 1)
+			VAR _months = FORMAT(EDATE(_last, -1), "MMMM", "en-US") & " and " & FORMAT(_last, "MMMM", "en-US")
+			VAR _head = IF(_e - _s >= 3, _months & " look cheap.", _months & " are nearly final.")
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='720' viewBox='0 0 420 720'>" & "<rect width='420' height='720' fill='#FFD23F'/>" & "<g transform='translate(60,62)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.6s' repeatCount='3'/></path></g><g transform='translate(120,104)'><path d='M0,-11.4 C3.0,-6 6,-2.4 6,0.6 A6,6 0 1 1 -6,0.6 C-6,-2.4 -3.0,-6 0,-11.4Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.3s' repeatCount='3'/></path></g><g transform='translate(178,50)'><path d='M0,-17.1 C4.5,-9 9,-3.6 9,0.9 A9,9 0 1 1 -9,0.9 C-9,-3.6 -4.5,-9 0,-17.1Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.4s' repeatCount='3'/></path></g><g transform='translate(246,88)'><path d='M0,-13.3 C3.5,-7 7,-2.8 7,0.7 A7,7 0 1 1 -7,0.7 C-7,-2.8 -3.5,-7 0,-13.3Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.3s' repeatCount='3'/></path></g><g transform='translate(306,46)'><path d='M0,-15.2 C4.0,-8 8,-3.2 8,0.8 A8,8 0 1 1 -8,0.8 C-8,-3.2 -4.0,-8 0,-15.2Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.0s' repeatCount='3'/></path></g><g transform='translate(362,100)'><path d='M0,-13.3 C3.5,-7 7,-2.8 7,0.7 A7,7 0 1 1 -7,0.7 C-7,-2.8 -3.5,-7 0,-13.3Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.5s' repeatCount='3'/></path></g><g transform='translate(28,142)'><path d='M0,-11.4 C3.0,-6 6,-2.4 6,0.6 A6,6 0 1 1 -6,0.6 C-6,-2.4 -3.0,-6 0,-11.4Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.7s' repeatCount='3'/></path></g><g transform='translate(392,158)'><path d='M0,-11.4 C3.0,-6 6,-2.4 6,0.6 A6,6 0 1 1 -6,0.6 C-6,-2.4 -3.0,-6 0,-11.4Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.8s' repeatCount='3'/></path></g><g transform='translate(90,24)'><path d='M0,-9.5 C2.5,-5 5,-2.0 5,0.5 A5,5 0 1 1 -5,0.5 C-5,-2.0 -2.5,-5 0,-9.5Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.0s' repeatCount='3'/></path></g><g transform='translate(334,18)'><path d='M0,-9.5 C2.5,-5 5,-2.0 5,0.5 A5,5 0 1 1 -5,0.5 C-5,-2.0 -2.5,-5 0,-9.5Z' fill='#1E6BFF'><animateTransform attributeName='transform' type='translate' values='0 -26;0 14;0 0' dur='1.7s' repeatCount='3'/></path></g>" & "<g transform='translate(210,272)'><path d='M0,-176 V-156' stroke='#1A1D3A' stroke-width='7' stroke-linecap='round'/><path d='M0,-20 V92 a22,22 0 0 0 44,0' fill='none' stroke='#1A1D3A' stroke-width='9' stroke-linecap='round'/><path d='M0,-162 C-92,-158 -168,-100 -168,0 Q-136,-34 -104,0 C-104,-100 -57,-158 0,-162Z' fill='#EF4136'/><path d='M0,-162 C-57,-158 -104,-100 -104,0 Q-71,-34 -37,0 C-37,-100 -20,-158 0,-162Z' fill='#FFFFFF'/><path d='M0,-162 C-20,-158 -37,-100 -37,0 Q0,-34 37,0 C37,-100 20,-158 0,-162Z' fill='#EF4136'/><path d='M0,-162 C20,-158 37,-100 37,0 Q71,-34 104,0 C104,-100 57,-158 0,-162Z' fill='#FFFFFF'/><path d='M0,-162 C57,-158 104,-100 104,0 Q136,-34 168,0 C168,-100 92,-158 0,-162Z' fill='#EF4136'/></g>" & "<text x='36' y='432' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='600' fill='#1A1D3A' text-anchor='start'>" & _head & "</text>" & "<text x='36' y='518' font-family='Segoe UI,Arial,sans-serif' font-size='76' font-weight='700' fill='#1A1D3A' text-anchor='start'>" & "R" & FORMAT(_s, "0", "en-US") & "</text>" & "<text x='214' y='512' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='600' fill='#1A1D3A' text-anchor='middle'>will be</text>" & "<text x='392' y='518' font-family='Segoe UI,Arial,sans-serif' font-size='76' font-weight='700' fill='#EF4136' text-anchor='end'>" & "R" & FORMAT(_e, "0", "en-US") & "</text>" & "<text x='36' y='554' font-family='Segoe UI,Arial,sans-serif' font-size='18' font-weight='400' fill='#1A1D3A' text-anchor='start'>" & "in claims for every R100 of " & IF(ISBLANK(_p), "", LOWER(_p) & " ") & "premium." & "</text>" & "<text x='36' y='598' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>" & "About R" & FORMAT(_way / 1000000, "0.0", "en-US") & " million is still in the air: accidents that" & "</text>" & "<text x='36' y='619' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>happened but were not reported yet, and repair</text>" & "<text x='36' y='640' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>bills that will go up.</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: e315dace-9439-5fb1-8bdb-3d6166d9b1e4
+		dataCategory: ImageUrl
+
+	measure 'Graphic: rain gauges' =
+			VAR _p = SELECTEDVALUE(Products[Product])
+			VAR _last = CALCULATE(MAX('Claim costs'[Loss month]), ALL('Claim costs'))
+			VAR _t = ADDCOLUMNS(CALCULATETABLE(VALUES('Claim costs'[Loss month]), 'Claim costs'[Months old] <= 7), "@s", [Reported per R100], "@e", [Expected per R100], "@x", 58 + 99 * (7 - DATEDIFF('Claim costs'[Loss month], _last, MONTH)))
+			VAR _cap = MAX(88, INT(MAXX(_t, [@e]) * 1.2))
+			VAR _step = IF(_cap > 180, 50, IF(_cap > 110, 40, 20))
+			VAR _grid = CONCATENATEX(GENERATESERIES(1, 3), VAR _y = 452 - INT([Value] * _step * 352 / _cap) RETURN "<path d='M40," & _y & " H824' stroke='#E3E6F0'/><text x='829' y='" & (_y + 4) & "' font-family='Segoe UI,Arial,sans-serif' font-size='11' fill='#5A5F7D'>R" & ([Value] * _step) & "</text>", "")
+			VAR _tubes = CONCATENATEX(_t, "<rect x='" & [@x] & "' y='100' width='62' height='352' rx='14' fill='#DCEBFF' opacity='.75'/>", "")
+			VAR _bars = CONCATENATEX(_t,
+			    VAR _h = INT([@s] * 352 / _cap)
+			    RETURN "<rect x='" & [@x] & "' y='" & (452 - _h) & "' width='62' height='" & _h & "' fill='#1E6BFF'><animate attributeName='height' from='0' to='" & _h & "' dur='0.7s'/><animate attributeName='y' from='452' to='" & (452 - _h) & "' dur='0.7s'/></rect>", "")
+			VAR _tops = CONCATENATEX(_t,
+			    VAR _h = INT([@s] * 352 / _cap) VAR _g = INT([@e] * 352 / _cap) VAR _n = INT((_g - _h) / 16)
+			    RETURN IF(_n > 0, CONCATENATEX(GENERATESERIES(0, _n * 3 - 1), "<use href='#d' x='" & ([@x] + 13 + MOD([Value], 3) * 18) & "' y='" & (452 - _h - 12 - INT([Value] / 3) * 16 + IF(MOD([Value], 3) = 1, 4, 0)) & "'/>", "")
+			        & "<path d='M" & ([@x] - 5) & "," & (452 - _g) & " h72' stroke='#EF4136' stroke-width='4' stroke-linecap='round'/>", "")
+			    & IF(_h > 44, "<text x='" & ([@x] + 31) & "' y='428' font-family='Segoe UI,Arial,sans-serif' font-size='17' font-weight='700' fill='#FFFFFF' text-anchor='middle'>R" & FORMAT([@s], "0", "en-US") & "</text>", "")
+			    & "<text x='" & ([@x] + 31) & "' y='" & (440 - _g) & "' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='" & IF(_n > 0, "#EF4136", "#1A1D3A") & "' text-anchor='middle'>R" & FORMAT([@e], "0", "en-US") & "</text>"
+			    & "<text x='" & ([@x] + 31) & "' y='476' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='600' fill='#1A1D3A' text-anchor='middle'>" & FORMAT('Claim costs'[Loss month], "MMM", "en-US") & "</text>", "")
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='860' height='500' viewBox='0 0 860 500'>" & "<defs><path id='d' d='M0,-8.7 C2.3,-4.6 4.6,-1.8 4.6,0.5 A4.6,4.6 0 1 1 -4.6,0.5 C-4.6,-1.8 -2.3,-4.6 0,-8.7Z' fill='#1E6BFF'/><clipPath id='c'><rect x='58' y='100' width='62' height='352' rx='14'/><rect x='157' y='100' width='62' height='352' rx='14'/><rect x='256' y='100' width='62' height='352' rx='14'/><rect x='355' y='100' width='62' height='352' rx='14'/><rect x='454' y='100' width='62' height='352' rx='14'/><rect x='553' y='100' width='62' height='352' rx='14'/><rect x='652' y='100' width='62' height='352' rx='14'/><rect x='751' y='100' width='62' height='352' rx='14'/></clipPath></defs>" & "<text x='40' y='52' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='#1A1D3A' text-anchor='start'>How much rain has landed?</text>" & "<text x='40' y='79' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#5A5F7D' text-anchor='start'>" & "Claims for every R100 of " & IF(ISBLANK(_p), "", LOWER(_p) & " ") & "premium, by month of the loss. Known at the end of " & FORMAT(_last, "MMMM yyyy", "en-US") & "</text>" & "<rect x='480' y='36' width='16' height='16' rx='4' fill='#1E6BFF'/><use href='#d' x='586' y='46'/><path d='M702,45 h22' stroke='#EF4136' stroke-width='4' stroke-linecap='round'/>" & "<text x='502' y='50' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#1A1D3A' text-anchor='start'>reported</text>" & "<text x='600' y='50' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#1A1D3A' text-anchor='start'>still coming</text>" & "<text x='732' y='50' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#1A1D3A' text-anchor='start'>where it ends up</text>" & _grid & _tubes & "<g clip-path='url(#c)'>" & _bars & "</g>" & _tops & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: e274dc82-d27a-5b50-bb3f-c804b1ff3c7e
+		dataCategory: ImageUrl
+
+	column 'Loss month'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1590de7b-42d4-5423-ae74-641d5118c372
+		summarizeBy: none
+		sourceColumn: loss_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Product
+		dataType: string
+		isHidden
+		lineageTag: 30cd8e45-8c35-5569-9f95-52aa164017ac
+		summarizeBy: none
+		sourceColumn: product
+
+	column 'Premium paid'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: fb27553c-3a36-5ff4-8f1f-cb818b06cf37
+		summarizeBy: none
+		sourceColumn: premium
+
+	column 'Cost so far'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: fbc21a4a-e288-55dc-865b-ff66b7f4671b
+		summarizeBy: none
+		sourceColumn: cost_so_far
+
+	column 'Expected cost'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 917173b9-3128-5a2c-8976-1b19d9e27fcc
+		summarizeBy: none
+		sourceColumn: estimated_cost
+
+	column 'Months old'
+		dataType: int64
+		lineageTag: 5e23aace-28e2-583b-b002-4d23b3462da9
+		summarizeBy: none
+		sourceColumn: months_old
+
+	partition 'Claim costs' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="claim_costs"]}[Data]
+				in
+				    View
+

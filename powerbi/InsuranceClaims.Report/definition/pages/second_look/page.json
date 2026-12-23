@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "second_look",
+  "displayName": "Second look",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "waiting",
+      "target": "poster",
+      "type": "NoFilter"
+    },
+    {
+      "source": "waiting",
+      "target": "signs",
+      "type": "NoFilter"
+    },
+    {
+      "source": "waiting",
+      "target": "waiting_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "waiting",
+      "target": "by_product",
+      "type": "NoFilter"
+    }
+  ]
+}

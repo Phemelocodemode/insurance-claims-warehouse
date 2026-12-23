@@ -1,0 +1,133 @@
+table Policies
+	lineageTag: 535118d4-a978-597f-b114-ed2ddcb41275
+
+	measure 'Policies sold' = COUNTROWS(Policies)
+		formatString: #,0
+		lineageTag: 80b604f3-06ca-57bf-98d5-651899ef0ec9
+
+	/// Only policies sold at least 6 months ago
+	measure 'Lapsed in 6 months %' = DIVIDE(SUM(Policies[Lapsed in 6 months]), SUM(Policies[Watched 6 months]))
+		formatString: 0%
+		lineageTag: e9ff32d5-9779-5a73-b987-14e318cb72b2
+
+	/// Only policies sold at least a year ago
+	measure 'Lapsed in a year %' = DIVIDE(SUM(Policies[Lapsed in 12 months]), SUM(Policies[Watched 12 months]))
+		formatString: 0%
+		lineageTag: 5fdbe964-157b-5e94-8bf6-54ec270df9b3
+
+	measure 'Graphic: poster lapse' =
+			VAR _b = CALCULATE([Lapsed in 6 months %], Policies[First debit order] = "Bounced")
+			VAR _g = CALCULATE([Lapsed in 6 months %], Policies[First debit order] = "Paid")
+			VAR _bn = CALCULATE(SUM(Policies[Watched 6 months]), Policies[First debit order] = "Bounced")
+			VAR _gn = CALCULATE(SUM(Policies[Watched 6 months]), Policies[First debit order] = "Paid")
+			VAR _pm = DIVIDE(_bn, CALCULATE(DISTINCTCOUNT(Policies[Start month]), Policies[Watched 6 months] = 1))
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='720' viewBox='0 0 420 720'>" & "<rect width='420' height='720' fill='#9AD4FF'/>" & "<g fill='none' stroke='#FFFFFF' stroke-width='6' stroke-linecap='round'><path d='M24,96 H150 a18,18 0 1 0 -18,-18'/><path d='M250,54 H366 a16,16 0 1 1 -16,16'/><path d='M36,366 H120'/><path d='M300,372 H392'/></g>" & "<g transform='translate(214,212)'><g><g transform='rotate(152)'><path d='M0,-176 V-156' stroke='#1A1D3A' stroke-width='7' stroke-linecap='round'/><path d='M0,-20 V92 a22,22 0 0 0 44,0' fill='none' stroke='#1A1D3A' stroke-width='9' stroke-linecap='round'/><path d='M0,-162 C-92,-158 -168,-100 -168,0 Q-136,-34 -104,0 C-104,-100 -57,-158 0,-162Z' fill='#EF4136'/><path d='M0,-162 C-57,-158 -104,-100 -104,0 Q-71,-34 -37,0 C-37,-100 -20,-158 0,-162Z' fill='#FFFFFF'/><path d='M0,-162 C-20,-158 -37,-100 -37,0 Q0,-34 37,0 C37,-100 20,-158 0,-162Z' fill='#EF4136'/><path d='M0,-162 C20,-158 37,-100 37,0 Q71,-34 104,0 C104,-100 57,-158 0,-162Z' fill='#FFFFFF'/><path d='M0,-162 C57,-158 104,-100 104,0 Q136,-34 168,0 C168,-100 92,-158 0,-162Z' fill='#EF4136'/></g><animateTransform attributeName='transform' type='rotate' values='-9;7;-4;0' dur='1.8s'/></g></g>" & "<text x='36' y='432' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='600' fill='#1A1D3A' text-anchor='start'>If the first debit order bounces,</text>" & "<text x='36' y='518' font-family='Segoe UI,Arial,sans-serif' font-size='76' font-weight='700' fill='#EF4136' text-anchor='start'>" & FORMAT(_b * 100, "0", "en-US") & "</text>" & "<text x='136' y='512' font-family='Segoe UI,Arial,sans-serif' font-size='24' font-weight='700' fill='#1A1D3A' text-anchor='start'>in 100 stop paying</text>" & "<text x='36' y='554' font-family='Segoe UI,Arial,sans-serif' font-size='18' font-weight='400' fill='#1A1D3A' text-anchor='start'>within six months.</text>" & "<text x='36' y='598' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>" & "If it goes through, only " & FORMAT(_g * 100, "0", "en-US") & " in 100 do." & "</text>" & "<text x='36' y='619' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>" & "About " & FORMAT(_pm, "0", "en-US") & " new customers a month start like this." & "</text>" & "<text x='36' y='640' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='400' fill='#1A1D3A' text-anchor='start'>That is a short list to phone in week one.</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: e53f808c-afb0-5bdb-a153-ed60c2e8eacc
+		dataCategory: ImageUrl
+
+	measure 'Graphic: two crowds' =
+			VAR _b = CALCULATE([Lapsed in 6 months %], Policies[First debit order] = "Bounced")
+			VAR _g = CALCULATE([Lapsed in 6 months %], Policies[First debit order] = "Paid")
+			VAR _bn = CALCULATE(SUM(Policies[Watched 6 months]), Policies[First debit order] = "Bounced")
+			VAR _gn = CALCULATE(SUM(Policies[Watched 6 months]), Policies[First debit order] = "Paid")
+			VAR _c1 = CONCATENATEX(GENERATESERIES(0, 99), "<use href='#" & IF([Value] < ROUND(_b * 100, 0), "f", "u") & "' x='" & (62 + MOD([Value], 10) * 34) & "' y='" & (160 + INT([Value] / 10) * 31) & "'/>", "", [Value])
+			VAR _c2 = CONCATENATEX(GENERATESERIES(0, 99), "<use href='#" & IF([Value] < ROUND(_g * 100, 0), "f", "u") & "' x='" & (482 + MOD([Value], 10) * 34) & "' y='" & (160 + INT([Value] / 10) * 31) & "'/>", "", [Value])
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='860' height='500' viewBox='0 0 860 500'>" & "<defs><g id='u'><path d='M-11,0 A11,11 0 0 1 11,0 Q7,-4 4,0 Q0,-4 -4,0 Q-7,-4 -11,0Z' fill='#1E6BFF'/><path d='M0,-1 V8 a3,3 0 0 0 6,0' fill='none' stroke='#1A1D3A' stroke-width='2'/></g><g id='f'><g transform='rotate(155)'><path d='M-11,0 A11,11 0 0 1 11,0 Q7,-4 4,0 Q0,-4 -4,0 Q-7,-4 -11,0Z' fill='#EF4136'/><path d='M0,-1 V8 a3,3 0 0 0 6,0' fill='none' stroke='#1A1D3A' stroke-width='2'/></g></g></defs>" & "<text x='40' y='52' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='#1A1D3A' text-anchor='start'>Who closes the umbrella?</text>" & "<text x='40' y='79' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#5A5F7D' text-anchor='start'>100 new customers in each crowd. Red means they stopped paying within six months</text>" & "<text x='50' y='116' font-family='Segoe UI,Arial,sans-serif' font-size='17' font-weight='700' fill='#1A1D3A' text-anchor='start'>First debit order bounced</text>" & "<text x='384' y='116' font-family='Segoe UI,Arial,sans-serif' font-size='13' font-weight='400' fill='#5A5F7D' text-anchor='end'>" & "of " & FORMAT(_bn, "#,0", "en-US") & " policies" & "</text>" & "<text x='50' y='481' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='600' fill='#1A1D3A' text-anchor='start'>" & FORMAT(ROUND(_b * 100, 0), "0", "en-US") & " of 100 stopped paying" & "</text>" & "<text x='470' y='116' font-family='Segoe UI,Arial,sans-serif' font-size='17' font-weight='700' fill='#1A1D3A' text-anchor='start'>First debit order paid</text>" & "<text x='804' y='116' font-family='Segoe UI,Arial,sans-serif' font-size='13' font-weight='400' fill='#5A5F7D' text-anchor='end'>" & "of " & FORMAT(_gn, "#,0", "en-US") & " policies" & "</text>" & "<text x='470' y='481' font-family='Segoe UI,Arial,sans-serif' font-size='15' font-weight='600' fill='#1A1D3A' text-anchor='start'>" & FORMAT(ROUND(_g * 100, 0), "0", "en-US") & " of 100 stopped paying" & "</text>" & _c1 & _c2 & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 1bc05ffd-dc82-567b-8aa4-2e5561e52d76
+		dataCategory: ImageUrl
+
+	measure 'Graphic: brokers' =
+			VAR _all = CALCULATE([Lapsed in a year %], ALL(Policies[Seller]), Policies[Broker] <> "")
+			VAR _t0 = FILTER(ADDCOLUMNS(FILTER(VALUES(Policies[Broker]), Policies[Broker] <> ""), "@n", CALCULATE(SUM(Policies[Watched 12 months])), "@r", [Lapsed in a year %] + 0), [@n] >= 50)
+			VAR _t = ADDCOLUMNS(_t0, "@k", RANKX(_t0, [@r] + [@n] / 1000000, , ASC))
+			VAR _max = MAX(0.3, MAXX(_t, [@r]))
+			VAR _dots = CONCATENATEX(_t, VAR _bad = [@r] > 1.8 * _all VAR _x = 36 + INT([@r] / _max * 330) VAR _y = 104 + MOD([@k], 3) * 26
+			    RETURN "<circle cx='" & _x & "' cy='" & _y & "' r='" & (3 + INT(SQRT([@n]) / 2)) & "' fill='" & IF(_bad, "#EF4136", "#FFFFFF") & "' fill-opacity='" & IF(_bad, "1", ".8") & "' stroke='#1A1D3A' stroke-width='2'/>" & IF(_bad, "<text x='" & (_x + 16) & "' y='" & (_y + 5) & "' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='700' fill='#FFFFFF'>" & Policies[Broker] & "</text>", ""), "", [@n], DESC)
+			VAR _axis = CONCATENATEX(GENERATESERIES(0, 3), "<text x='" & (36 + INT([Value] * 0.1 / _max * 330)) & "' y='204' font-family='Segoe UI,Arial,sans-serif' font-size='12' fill='#B9BEDB' text-anchor='middle'>" & [Value] * 10 & "%</text>", "")
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220'>" & "<text x='20' y='40' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='#FFFFFF' text-anchor='start'>" & IF(ISEMPTY(_t), "No brokers in this channel", SWITCH(COUNTROWS(FILTER(_t, [@r] > 1.8 * _all)) + 0, 0, "No broker stands out", 1, "One broker stands out", 2, "Two brokers stand out", "Some brokers stand out")) & "</text>" & "<text x='20' y='63' font-family='Segoe UI,Arial,sans-serif' font-size='12' font-weight='400' fill='#B9BEDB' text-anchor='start'>Each dot is a broker. Further right: more of their customers stop paying</text>" & "<path d='M30,186 H380' stroke='#3A3F66' stroke-width='2'/>" & _axis & _dots & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 35876784-ddd1-580c-8a40-a1243c709adb
+		dataCategory: ImageUrl
+
+	column Policy
+		dataType: string
+		lineageTag: 6911a061-0a71-58a5-b3bc-b584cc1557d4
+		summarizeBy: none
+		sourceColumn: policy_no
+
+	column Product
+		dataType: string
+		isHidden
+		lineageTag: 76a0e147-8d86-5fda-9b73-62eef242f285
+		summarizeBy: none
+		sourceColumn: product
+
+	column Broker
+		dataType: string
+		lineageTag: 5a35f81a-babd-5016-8d0f-624dbf315742
+		summarizeBy: none
+		sourceColumn: broker
+
+	column Seller
+		dataType: string
+		lineageTag: b757e852-c726-5aa4-9358-1b110df812a2
+		summarizeBy: none
+		sourceColumn: seller
+
+	column 'Start month'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d1a63d77-82d4-5b65-bd91-a27a0eed2802
+		summarizeBy: none
+		sourceColumn: start_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'First debit order'
+		dataType: string
+		lineageTag: e77ef9c1-ec5b-54e9-8c0c-61d28ef43c2b
+		summarizeBy: none
+		sourceColumn: first_debit
+
+	column 'Watched 6 months'
+		dataType: int64
+		isHidden
+		lineageTag: c308f5f5-d698-5c93-b991-c2fc4bcec27a
+		summarizeBy: none
+		sourceColumn: watched_6
+
+	column 'Lapsed in 6 months'
+		dataType: int64
+		isHidden
+		lineageTag: 0eedd625-7967-583b-b718-891210f15b40
+		summarizeBy: none
+		sourceColumn: lapsed_6
+
+	column 'Watched 12 months'
+		dataType: int64
+		isHidden
+		lineageTag: cd3c0577-0e5e-51c9-aef5-0333b5475f44
+		summarizeBy: none
+		sourceColumn: watched_12
+
+	column 'Lapsed in 12 months'
+		dataType: int64
+		isHidden
+		lineageTag: 04352a2a-2300-59c6-8181-6cd499cf5910
+		summarizeBy: none
+		sourceColumn: lapsed_12
+
+	partition Policies = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="policies"]}[Data]
+				in
+				    View
+

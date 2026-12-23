@@ -1,0 +1,43 @@
+# Builds everything from scratch on a clean SQL Server 2022 each time the code changes.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Start SQL Server (the password is made up here and dies with this machine)
+        run: |
+          PW="Aa1!$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_PID=Express -e MSSQL_SA_PASSWORD="$PW" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "SQLSERVER=Server=localhost,1433;UID=sa;PWD=$PW;Encrypt=yes;TrustServerCertificate=yes" >> "$GITHUB_ENV"
+          for i in $(seq 60); do docker logs sql 2>&1 | grep -q "Recovery is complete" && exit 0; sleep 2; done
+          docker logs sql; exit 1
+
+      - name: Make the data, run the pipeline, compare with the known totals
+        run: python run.py
+
+      - name: Run it again (no file may load twice)
+        run: python run.py
+
+      - name: Results must match the published ones
+        run: git diff --exit-code analysis/results.md

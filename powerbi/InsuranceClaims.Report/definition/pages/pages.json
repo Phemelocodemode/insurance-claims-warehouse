@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "claims_cost",
+    "who_leaves",
+    "second_look"
+  ],
+  "activePageName": "claims_cost"
+}

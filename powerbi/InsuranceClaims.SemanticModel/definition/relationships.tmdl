@@ -1,0 +1,20 @@
+relationship 8b924169-979c-5994-b5ad-2c863d406e3a
+	fromColumn: 'Claim costs'.Product
+	toColumn: Products.Product
+
+relationship 9b0fbe2e-99f4-50b6-a19f-2f3f263740fd
+	fromColumn: 'Forecast test'.Product
+	toColumn: Products.Product
+
+relationship 16ff4c36-bf09-5aee-878d-5dce1be39613
+	fromColumn: Policies.Product
+	toColumn: Products.Product
+
+relationship 3470ceb4-9017-5c4d-9887-cb3d2b1380a9
+	fromColumn: Claims.Product
+	toColumn: Products.Product
+
+relationship d5af252d-c7ca-5600-980c-32eb3af994ff
+	fromColumn: Warnings.Claim
+	toColumn: Claims.Claim
+

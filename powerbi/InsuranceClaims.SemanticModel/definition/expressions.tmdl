@@ -1,0 +1,10 @@
+expression Server = "(localdb)\insurance" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c10d7971-b3a3-5fc9-8dfc-cac8a5529c48
+
+	annotation PBI_ResultType = Text
+
+expression Database = "InsuranceClaims" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 68f53656-da3d-5512-bb88-8cf3e8ee080a
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,55 @@
+table Warnings
+	lineageTag: 39c6d412-a9ac-52d4-9e9c-2ef96df7b047
+
+	/// Only claims whose investigation is finished
+	measure 'Claims with this sign' = COUNTROWS(FILTER(Warnings, RELATED(Claims[Investigated]) = 1))
+		formatString: #,0
+		lineageTag: d596f645-25de-59ce-98a4-92a17cc8323f
+
+	measure 'Really dishonest' = COUNTROWS(FILTER(Warnings, RELATED(Claims[Dishonest]) = 1))
+		formatString: #,0
+		lineageTag: 041db11c-4a6d-5873-a7f5-4fa573e955a9
+
+	measure 'Sign was right %' = DIVIDE([Really dishonest], [Claims with this sign])
+		formatString: 0%
+		lineageTag: 28c48805-93bf-513d-aad4-e6077bb54c02
+
+	measure 'Graphic: warning signs' =
+			VAR _r = FILTER(ADDCOLUMNS(VALUES(Warnings[Warning sign]), "@n", [Claims with this sign] + 0, "@d", [Really dishonest] + 0), [@n] > 0)
+			VAR _any = ROW("Warning sign", "Any claim at all", "@n", [Claims checked] + 0, "@d", CALCULATE(COUNTROWS(Claims), Claims[Dishonest] = 1) + 0)
+			VAR _u = ADDCOLUMNS(UNION(_r, _any), "@h", DIVIDE([@d], [@n]) + 0)
+			VAR _t = ADDCOLUMNS(_u, "@k", RANKX(_u, [@h] + [@n] / 10000000, , DESC))
+			VAR _base = MAXX(FILTER(_u, [Warning sign] = "Any claim at all"), [@h])
+			VAR _rows = CONCATENATEX(_t, VAR _y = 146 + ([@k] - 1) * 72 VAR _good = [@h] > 2 * _base
+			    RETURN "<text x='40' y='" & _y & "' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='600' fill='" & IF(_good, "#1A1D3A", "#5A5F7D") & "'>" & [Warning sign] & "</text>"
+			    & "<text x='40' y='" & (_y + 20) & "' font-family='Segoe UI,Arial,sans-serif' font-size='13' fill='#5A5F7D'>" & FORMAT([@d], "#,0", "en-US") & " of " & FORMAT([@n], "#,0", "en-US") & " were dishonest</text>"
+			    & CONCATENATEX(GENERATESERIES(0, 9), "<use href='#" & IF([Value] < ROUND([@h] * 10, 0), "r", "g") & "' x='" & (372 + [Value] * 36) & "' y='" & (_y + 8) & "'/>", "", [Value])
+			    & "<text x='820' y='" & (_y + 14) & "' font-family='Segoe UI,Arial,sans-serif' font-size='26' font-weight='700' fill='" & IF(_good, "#EF4136", "#5A5F7D") & "' text-anchor='end'>" & FORMAT([@h], "0%", "en-US") & "</text>", "", [@k])
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='860' height='500' viewBox='0 0 860 500'>" & "<defs><path id='r' d='M0,-22.8 C6.0,-12 12,-4.8 12,1.2 A12,12 0 1 1 -12,1.2 C-12,-4.8 -6.0,-12 0,-22.8Z' fill='#EF4136'/><path id='g' d='M0,-22.8 C6.0,-12 12,-4.8 12,1.2 A12,12 0 1 1 -12,1.2 C-12,-4.8 -6.0,-12 0,-22.8Z' fill='#DCEBFF'/></defs>" & "<text x='40' y='52' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='#1A1D3A' text-anchor='start'>Which claims need a second look?</text>" & "<text x='40' y='79' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#5A5F7D' text-anchor='start'>Of every 10 claims with this sign, how many turned out dishonest (red). Finished investigations only</text>" & _rows & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 1ce79618-95cf-50bf-807d-a43759a2531c
+		dataCategory: ImageUrl
+
+	column Claim
+		dataType: string
+		isHidden
+		lineageTag: 5abdaa8c-791f-5885-9122-ead2cd4e8e0f
+		summarizeBy: none
+		sourceColumn: claim_no
+
+	column 'Warning sign'
+		dataType: string
+		lineageTag: 34ab871b-feee-5b31-96e4-db76264cf992
+		summarizeBy: none
+		sourceColumn: warning_sign
+
+	partition Warnings = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="warnings"]}[Data]
+				in
+				    View
+

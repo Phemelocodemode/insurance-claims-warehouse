@@ -1,0 +1,81 @@
+table 'Forecast test'
+	lineageTag: 1ffcdede-b2c8-54e8-8cb6-9c2bea28cf78
+
+	/// How far off per R100 of premium you are if you only count reported claims
+	measure 'Average miss, reported only' = AVERAGEX(VALUES('Forecast test'[Month end]), ABS(100 * DIVIDE(CALCULATE(SUM('Forecast test'[Cost reported])), CALCULATE(SUM('Forecast test'[Premium]))) - 100 * DIVIDE(CALCULATE(SUM('Forecast test'[Cost now])), CALCULATE(SUM('Forecast test'[Premium now])))))
+		formatString: "R"0.0
+		lineageTag: e63b26aa-279a-583f-b38d-049988704d54
+
+	measure 'Average miss, forecast' = AVERAGEX(VALUES('Forecast test'[Month end]), ABS(100 * DIVIDE(CALCULATE(SUM('Forecast test'[Cost forecast])), CALCULATE(SUM('Forecast test'[Premium]))) - 100 * DIVIDE(CALCULATE(SUM('Forecast test'[Cost now])), CALCULATE(SUM('Forecast test'[Premium now])))))
+		formatString: "R"0.0
+		lineageTag: fc4e352c-1415-576a-831d-cb23fe4d2c9a
+
+	measure 'Graphic: trust' =
+			VAR _a = [Average miss, reported only]
+			VAR _b = [Average miss, forecast]
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='220' viewBox='0 0 400 220'>" & "<text x='40' y='40' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='700' fill='#FFFFFF' text-anchor='start'>Can you trust the forecast?</text>" & "<text x='40' y='63' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#B9BEDB' text-anchor='start'>" & "Average miss over " & DISTINCTCOUNT('Forecast test'[Month end]) & " past month ends" & "</text>" & "<text x='40' y='98' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#FFFFFF' text-anchor='start'>Only what was reported</text>" & "<rect x='40' y='107' width='" & INT(DIVIDE(_a, MAX(_a, _b)) * 267) & "' height='16' rx='8' fill='#7C83AD'/>" & "<text x='" & (50 + INT(DIVIDE(_a, MAX(_a, _b)) * 267)) & "' y='121' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='700' fill='#FFFFFF'>R" & FORMAT(_a, "0.0", "en-US") & "</text>" & "<text x='40' y='152' font-family='Segoe UI,Arial,sans-serif' font-size='14' font-weight='400' fill='#FFFFFF' text-anchor='start'>With the forecast</text>" & "<rect x='40' y='161' width='" & INT(DIVIDE(_b, MAX(_a, _b)) * 267) & "' height='16' rx='8' fill='#FFD23F'/>" & "<text x='" & (50 + INT(DIVIDE(_b, MAX(_a, _b)) * 267)) & "' y='175' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='700' fill='#FFFFFF'>R" & FORMAT(_b, "0.0", "en-US") & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 64776f1f-776a-5470-ab0e-aa2d76d9324a
+		dataCategory: ImageUrl
+
+	column 'Month end'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b88668c4-d5f4-5dd3-82cc-06e30cd49af9
+		summarizeBy: none
+		sourceColumn: as_at_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Product
+		dataType: string
+		isHidden
+		lineageTag: d6df8309-348c-5d2e-abcb-f592dc0f6c3c
+		summarizeBy: none
+		sourceColumn: product
+
+	column Premium
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 80033cf1-dc0c-560a-80f5-2b49d3a19e7a
+		summarizeBy: none
+		sourceColumn: premium
+
+	column 'Cost reported'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: c2119b2b-108d-5e45-a160-7d74f7e6258f
+		summarizeBy: none
+		sourceColumn: cost_shown
+
+	column 'Cost forecast'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 8489fd21-8e93-50e6-8d49-29c259543e65
+		summarizeBy: none
+		sourceColumn: cost_estimated
+
+	column 'Cost now'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: e5873dfb-d5cf-5566-aac7-f993628131d7
+		summarizeBy: none
+		sourceColumn: cost_now
+
+	column 'Premium now'
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 6f59e20f-b425-5d4a-8ba2-9a47bdc3115f
+		summarizeBy: none
+		sourceColumn: premium_now
+
+	partition 'Forecast test' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    View = Source{[Schema="report", Item="forecast_test"]}[Data]
+				in
+				    View
+
